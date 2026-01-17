@@ -55,7 +55,6 @@ value class IrColor(val argb: Int) {
 
 private object HexParser {
 
-    private const val DEFAULT_COLOR = "FF000000"
     private val hexRegex = "^[0-9a-fA-F]{3,8}".toRegex()
 
     fun toColorInt(value: String): Int {
@@ -66,11 +65,11 @@ private object HexParser {
                 3 -> "FF${expandShorthandHex(hex)}"
                 6 -> "FF$hex"
                 8 -> hex
-                else -> DEFAULT_COLOR
+                else -> null
             }
         } else {
-            DEFAULT_COLOR
-        }
+            null
+        } ?: throw IllegalArgumentException("Invalid hex color $value")
 
         return normalizedHex.toUInt(16).toInt()
     }

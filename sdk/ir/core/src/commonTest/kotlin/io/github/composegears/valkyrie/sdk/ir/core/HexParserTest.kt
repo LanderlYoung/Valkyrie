@@ -5,6 +5,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import kotlin.test.Test
+import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 
 class HexParserTest {
 
@@ -38,12 +40,6 @@ class HexParserTest {
 
             ColorHex(expected = "#FF232F34", actual = IrColor("0xFF232F34").toHexColor()),
             ColorHex(expected = "#FF22FF33", actual = IrColor("0x2F3").toHexColor()),
-
-            // default color
-            ColorHex(expected = "#FF000000", actual = IrColor("#FFFFF").toHexColor()),
-            ColorHex(expected = "#FF000000", actual = IrColor("#XYZ").toHexColor()),
-            ColorHex(expected = "#FF000000", actual = IrColor("").toHexColor()),
-            ColorHex(expected = "#FF000000", actual = IrColor("#GHIJKL").toHexColor()),
         )
 
         colors.forEach {
@@ -83,6 +79,23 @@ class HexParserTest {
         assertThat(colorWithFullAlpha.alpha).isEqualTo(0xFF.toUByte())
         assertThat(colorWithHalfAlpha.alpha).isEqualTo(0x80.toUByte())
         assertThat(colorWithNoAlpha.alpha).isEqualTo(0x00.toUByte())
+    }
+
+    @Test
+    fun `invalid color test`() {
+        fun shouldFail(hex: String) {
+            assertFails("Invalid hex color") {
+                IrColor(hex)
+            }
+        }
+
+        shouldFail("@android:color/black")
+        shouldFail("@color/black")
+        shouldFail("argb(0,0,0,0)")
+        shouldFail("#FFFFF")
+        shouldFail("XYZ")
+        shouldFail("")
+        shouldFail("#GHIJKL")
     }
 }
 
